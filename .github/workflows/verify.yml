@@ -1,0 +1,36 @@
+name: Verify lab and Lean proofs
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check synthetic scenarios and generate Lean files
+        run: node tests/check-lab.mjs
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile static and generated proofs
+        run: |
+          lean --version
+          lean lean/ClaimGate.lean
+          for file in generated/*.lean; do lean "$file" || exit 1; done
+      - name: Reject unsupported synthetic claim
+        run: |
+          cp lean/ClaimGate.lean generated/FalseClaim.lean
+          printf '\nexample : mayClaim toy = true := by decide\n' >> generated/FalseClaim.lean
+          if lean generated/FalseClaim.lean > generated/rejection.log 2>&1; then
+            echo "False proof unexpectedly accepted"
+            exit 1
+          fi
+          cat generated/rejection.log
+          grep -E 'decide|false|failed' generated/rejection.log
