@@ -24,13 +24,32 @@ jobs:
           lean --version
           lean lean/ClaimGate.lean
           for file in generated/*.lean; do lean "$file" || exit 1; done
-      - name: Reject unsupported synthetic claim
+      - name: Reject unsupported claims and incorrect statistics
         run: |
-          cp lean/ClaimGate.lean generated/FalseClaim.lean
-          printf '\nexample : mayClaim toy = true := by decide\n' >> generated/FalseClaim.lean
-          if lean generated/FalseClaim.lean > generated/rejection.log 2>&1; then
-            echo "False proof unexpectedly accepted"
-            exit 1
-          fi
-          cat generated/rejection.log
-          grep -E 'decide|false|failed' generated/rejection.log
+          set -eu
+          reject() {
+            label="$1"
+            source="$2"
+            statement="$3"
+            cp "$source" "generated/negative-$label.lean"
+            printf '\n%s\n' "$statement" >> "generated/negative-$label.lean"
+            if lean "generated/negative-$label.lean" > "generated/$label.log" 2>&1; then
+              echo "FAIL: Lean accepted $label"
+              exit 1
+            fi
+            cat "generated/$label.log"
+            grep -Ei 'decide' "generated/$label.log"
+            grep -Ei 'false' "generated/$label.log"
+          }
+          reject synthetic generated/strong-true.lean 'example : mayClaim toy = true := by decide'
+          reject wrong-count generated/strong-true.lean 'example : gainCount toy.pairs = 7 := by decide'
+          reject wrong-p generated/strong-true.lean 'example : exactNumerator toy.pairs = 1 := by decide'
+          reject weak-signal generated/below-true.lean 'example : analysisPass toy.pairs = true := by decide'
+          reject missing-holdout generated/missing-holdout-false.lean 'example : eligible toy = true := by decide'
+      - name: Retain generated proofs and rejection diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-lab-verification
+          path: generated/
+          retention-days: 30
