@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('lab-001.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const end=script.indexOf("$('weak').onclick");
 assert.ok(end>0);

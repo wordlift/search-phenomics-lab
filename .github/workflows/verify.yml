@@ -14,7 +14,9 @@ jobs:
         with:
           node-version: '22'
       - name: Check synthetic scenarios and generate Lean files
-        run: node tests/check-lab.mjs
+        run: |
+          node tests/check-lab.mjs
+          node tests/check-workbench.mjs
       - name: Install pinned Lean toolchain
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -23,6 +25,7 @@ jobs:
         run: |
           lean --version
           lean lean/ClaimGate.lean
+          lean lean/Workbench.lean
           for file in generated/*.lean; do lean "$file" || exit 1; done
       - name: Reject unsupported claims and incorrect statistics
         run: |
@@ -46,6 +49,10 @@ jobs:
           reject wrong-p generated/strong-true.lean 'example : exactNumerator toy.pairs = 1 := by decide'
           reject weak-signal generated/below-true.lean 'example : analysisPass toy.pairs = true := by decide'
           reject missing-holdout generated/missing-holdout-false.lean 'example : eligible toy = true := by decide'
+          reject workbench-false generated/workbench-ready.lean 'example : mayAssertEmpirical study = true := by decide'
+          reject workbench-missing generated/workbench-missing.lean 'example : readyForReview study = true := by decide'
+          reject workbench-count generated/workbench-citations-strong.lean 'example : gains study.rows study.higher = 7 := by decide'
+          reject workbench-p generated/workbench-citations-strong.lean 'example : numerator study.rows study.higher = 1 := by decide'
       - name: Retain generated proofs and rejection diagnostics
         if: always()
         uses: actions/upload-artifact@v4
