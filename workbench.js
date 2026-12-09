@@ -18,7 +18,7 @@ const TEMPLATES={
 };
 const META=['hypothesis','metric','control','treatment','unit','surface','protocolUrl','studySource'];
 const str=(v,max=2000)=>{if(v===undefined||v===null)return '';if(typeof v!=='string')throw Error('Text fields must be strings.');if(v.length>max)throw Error('Text field exceeds '+max+' characters.');return v.trim()};
-function value(v,method){if(v===null||v===undefined||v==='')return null;if(typeof v==='boolean')throw Error('Use integer values, not Boolean values.');if(typeof v==='string'&&!/^-?\d+$/.test(v.trim()))throw Error('Invalid integer: '+v);const n=Number(v);if(!Number.isSafeInteger(n)||Math.abs(n)>1000000)throw Error('Values must be integers between -1000000 and 1000000.');if(method==='binary'&&n!==0&&n!==1)throw Error('Binary outcomes must be 0, 1 or blank (missing).');return n}
+function value(v,method){if(v===null||v===undefined||v==='')return null;if(typeof v!=='number'&&typeof v!=='string')throw Error('Use integer values, not Boolean or structured values.');if(typeof v==='string'&&!/^-?\d+$/.test(v.trim()))throw Error('Invalid integer: '+v);const n=Number(v);if(!Number.isSafeInteger(n)||Math.abs(n)>1000000)throw Error('Values must be integers between -1000000 and 1000000.');if(method==='binary'&&n!==0&&n!==1)throw Error('Binary outcomes must be 0, 1 or blank (missing).');return n}
 function normalise(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Expected a study object.');
  if(input.schemaVersion&&input.schemaVersion!=='0.3')throw Error('Unsupported schema version.');
