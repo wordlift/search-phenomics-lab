@@ -22,3 +22,9 @@ const html=fs.readFileSync('index.html','utf8');
 for(const id of ['quickQuestion','quickAnalyze','quickLean','agentStatus','advanced'])assert.ok(html.includes('id="'+id+'"'));
 const inline=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(inline);
 console.log('PASS: five mocked WebMCP registrations, shared analysis/proof/graph, invalid/missing inputs, manual fallback');
+
+const staged=await run('(async()=>{let pending=null;const tools=[];const registration=await registerResearchTools({registerTool(t){tools.push(t)}},s=>pending=s);const p=tools.find(t=>t.name==="prepare_visibility_study");const response=p.execute({hypothesis:"Study",evidence:"0,1"});return {registration,response,pending}})()');
+assert.equal(staged.registration.registered.length,6);
+assert.equal(staged.response.status,'awaiting_user_review');
+assert.equal(staged.pending.rows.length,1);
+assert.equal(staged.pending.flags.protocol,false);
