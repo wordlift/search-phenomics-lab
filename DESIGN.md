@@ -1,0 +1,3 @@
+# Research visual identity
+
+Search Phenomics uses the resolve() design family (WordLift resolve landing/demos source commit 35a680598276f4582093e7a6cbabdec4be0b4230): charcoal #191919, surface #111, input #0c0c0c, Sky #3452DB, blue-soft #8fa2f0, Leaf #22A286, pink #e57ab8, Bricolage Grotesque / Denim INK heading stack and DM Mono annotation stack. Typography uses locally available fonts and system fallbacks; no proprietary font binaries, remote tracking, external stylesheet or resolve API code is copied. The original WordLift SVG wordmark is retained with Lab / Research labeling. Both the guided workbench and original teaching lab receive the same design overrides. Scientific behavior and native WebMCP handlers are unchanged.

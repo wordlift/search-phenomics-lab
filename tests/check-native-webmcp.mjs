@@ -10,6 +10,18 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(report.url,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!document.getElementById('agentStatus').textContent.includes('Checking'));
+ const styling=await page.evaluate(()=>({body:getComputedStyle(document.body).backgroundColor,starter:getComputedStyle(document.querySelector('.starter')).backgroundColor,brand:document.querySelector('.brand small').textContent,bar:document.querySelector('.research-system-bar').textContent}));
+ check('resolve design family and Lab Research identity',()=>{assert.equal(styling.body,'rgb(25, 25, 25)');assert.equal(styling.starter,'rgb(17, 17, 17)');assert.equal(styling.brand,'Lab / Research');assert.ok(styling.bar.includes('WordLift Lab'))});
+ await page.screenshot({path:'browser-results/resolve-desktop.png',fullPage:true});
+ const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1,hasTouch:true});
+ await mobile.goto(report.url,{waitUntil:'domcontentloaded'});
+ const width=await mobile.evaluate(()=>({doc:document.documentElement.scrollWidth,view:window.innerWidth}));
+ check('mobile starter fits viewport',()=>assert.ok(width.doc<=width.view+1,JSON.stringify(width)));
+ await mobile.screenshot({path:'browser-results/resolve-mobile.png',fullPage:true});
+ await mobile.locator('#advanced > summary').click();
+ const expanded=await mobile.evaluate(()=>({doc:document.documentElement.scrollWidth,view:window.innerWidth}));
+ check('mobile advanced workbench fits viewport',()=>assert.ok(expanded.doc<=expanded.view+1,JSON.stringify(expanded)));
+ await mobile.close();
  report.api=await page.evaluate(()=>({secure:isSecureContext,documentAPI:typeof document.modelContext,discover:typeof document.modelContext?.getTools,invoke:typeof document.modelContext?.executeTool,legacy:typeof navigator.modelContext,status:document.getElementById('agentStatus').textContent}));
  console.log('Native API:',JSON.stringify(report.api));
  check('native document WebMCP API available',()=>{assert.equal(report.api.discover,'function');assert.equal(report.api.invoke,'function')});
