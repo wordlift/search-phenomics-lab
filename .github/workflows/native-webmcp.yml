@@ -4,6 +4,7 @@ on:
     paths:
       - 'index.html'
       - 'workbench.js'
+      - 'aja.js'
       - 'research-tools.js'
       - 'tests/check-native-webmcp.mjs'
       - '.github/workflows/native-webmcp.yml'
@@ -33,6 +34,7 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           "$HOME/.elan/bin/lean" +leanprover/lean4:v4.23.0 browser-results/native.lean
+          "$HOME/.elan/bin/lean" +leanprover/lean4:v4.23.0 browser-results/native-aja.lean
           cp browser-results/native.lean browser-results/negative.lean
           printf '\nexample : mayAssertEmpirical study = true := by decide\n' >> browser-results/negative.lean
           if "$HOME/.elan/bin/lean" +leanprover/lean4:v4.23.0 browser-results/negative.lean > browser-results/rejection.log 2>&1; then

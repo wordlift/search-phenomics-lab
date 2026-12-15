@@ -27,7 +27,7 @@ try{
  check('native document WebMCP API available',()=>{assert.equal(report.api.discover,'function');assert.equal(report.api.invoke,'function')});
  const discovered=await page.evaluate(async()=>{const t=await document.modelContext.getTools();return t.map(x=>({name:x.name,inputSchema:x.inputSchema,annotations:x.annotations}))});
  report.discovered=discovered;
- check('all six tools discovered from browser registry',()=>assert.deepEqual(discovered.map(x=>x.name).sort(),['analyze_visibility_evidence','export_research_graph','generate_lean_verification','list_research_methods','plan_visibility_study','prepare_visibility_study'].sort()));
+ check('all nine tools discovered from browser registry',()=>assert.deepEqual(discovered.map(x=>x.name).sort(),['analyze_visibility_evidence','export_research_graph','generate_lean_verification','list_research_methods','plan_visibility_study','prepare_visibility_study','analyze_journey_observations','generate_journey_lean_verification','export_journey_research_graph'].sort()));
  async function call(name,input){
    return page.evaluate(async({name,input})=>{
      const ctx=document.modelContext,tool=(await ctx.getTools()).find(x=>x.name===name);
@@ -36,6 +36,30 @@ try{
      return typeof result==='string'?JSON.parse(result):result;
    },{name,input});
  }
+
+ await page.locator('#modeObserve').click();
+ await page.locator('#ajaExample').click();
+ await page.locator('#ajaResult').waitFor({state:'visible'});
+ check('observational synthetic UI computes ordered progression',()=>{});
+ assert.equal(await page.locator('#ajaReached').textContent(),'5');
+ assert.equal(await page.locator('#ajaLater').textContent(),'3');
+ await page.locator('#ajaExclude').check();
+ assert.equal(await page.locator('#ajaLater').textContent(),'2');
+ const fixture='<html><body><table class="explorer"><tbody class="ep" id="p1" data-family="retrieval" data-confidence="medium"><tr class="head"><td>start</td><td>Live retrieval</td><td>synthetic</td><td>unknown</td><td>2</td><td>1s</td><td>evaluation</td><td>0</td><td>0</td><td>medium</td><td>—</td></tr><tr class="detail"><td colspan="11"><table class="steps"><tbody><tr><td>+0s</td><td>GET</td><td>/test</td><td>200</td><td>navigation</td><td>evaluation</td><td></td><td>html</td><td></td></tr><tr><td>+1s</td><td>GET</td><td>/test</td><td>200</td><td>availability check</td><td>commercial evaluation</td><td></td><td>json</td><td></td></tr></tbody></table></td></tr></tbody></table><script>window.ajaUntrustedExecuted=true;</script></body></html>';
+ await page.locator('#ajaFile').setInputFiles({name:'synthetic-aja.html',mimeType:'text/html',buffer:Buffer.from(fixture)});
+ await page.waitForFunction(()=>document.getElementById('ajaTotal').textContent==='1');
+ assert.equal(await page.locator('#ajaLater').textContent(),'1');
+ assert.equal(await page.evaluate(()=>window.ajaUntrustedExecuted),undefined);
+ check('AJA HTML upload parses inert timeline without executing embedded scripts',()=>{});
+ const obs=await call('analyze_journey_observations',{evidence:fixture});
+ check('native observational analysis',()=>{assert.equal(obs.later,1);assert.equal(obs.causalClaimAuthorized,false)});
+ const ap=await call('generate_journey_lean_verification',{evidence:fixture});
+ assert.equal(ap.kernelExecuted,false);fs.writeFileSync('browser-results/native-aja.lean',ap.lean);
+ const ag=await call('export_journey_research_graph',{evidence:fixture});
+ assert.equal(ag['aja:analysis']['@value'].later,1);
+ await page.screenshot({path:'browser-results/observational.png',fullPage:true});
+ await page.locator('#modeExperiment').click();
+
  const input={hypothesis:'Synthetic citation test',template:'citations',evidence:JSON.stringify({synthetic:true,rows:Array.from({length:8},(_,i)=>({id:'Q'+i,control:0,treatment:1}))})};
  const methods=await call('list_research_methods',{});
  check('method discovery',()=>{assert.equal(methods.limit,100);assert.ok(methods.templates.rank)});

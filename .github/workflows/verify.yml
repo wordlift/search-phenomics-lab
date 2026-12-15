@@ -18,6 +18,7 @@ jobs:
           node tests/check-lab.mjs
           node tests/check-workbench.mjs
           node tests/check-webmcp.mjs
+          node tests/check-aja.mjs
       - name: Install pinned Lean toolchain
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -54,6 +55,8 @@ jobs:
           reject workbench-missing generated/workbench-missing.lean 'example : readyForReview study = true := by decide'
           reject workbench-count generated/workbench-citations-strong.lean 'example : gains study.rows study.higher = 7 := by decide'
           reject workbench-p generated/workbench-citations-strong.lean 'example : numerator study.rows study.higher = 1 := by decide'
+          reject aja-causal generated/aja.lean 'example : mayAssertCausalEffect observationalEvidence = true := by decide'
+          reject aja-count generated/aja.lean 'example : count (fun _ => true) = 8 := by decide'
       - name: Retain generated proofs and rejection diagnostics
         if: always()
         uses: actions/upload-artifact@v4

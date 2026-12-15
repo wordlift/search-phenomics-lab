@@ -44,3 +44,7 @@ References: [AgentGEO](https://arxiv.org/abs/2603.09296), [Lean](https://lean-la
 ## Agent-assisted research
 
 Copy the prompt from the workbench into ChatGPT or Claude. Native WebMCP discovery is browser-dependent; manual import is always available. New research template: [Agentic experience journey analysis](experiments/003-agentic-journey.md), a paired goal-completion test, not automatic session reconstruction.
+
+## Observational research
+
+Import AJA HTML or normalized JSON in Observational mode. Compare stage reach, ordered progression and missing continuation, export minimized evidence and Lean verification. No conversion or causal inference. See [the data contract](WORKBENCH.md).

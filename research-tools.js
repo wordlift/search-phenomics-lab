@@ -42,13 +42,14 @@ function researchTools(stage){
  const wrap=fn=>input=>{try{return fn(input)}catch(e){return {error:e.message}}};
  const tool=(name,description,inputSchema,fn,untrusted=false)=>({name,description,inputSchema,annotations:{readOnlyHint:true,untrustedContentHint:untrusted},execute:wrap(fn)});
  const tools=[
- tool('list_research_methods','List supported AI visibility outcomes and test limitations. Start here to choose a valid paired design.',{type:'object',properties:{},additionalProperties:false},()=>({templates:TEMPLATES,limit:LIMIT,unsupported:['unpaired groups','clustered or repeated independent rows','continuous outcomes without integer scale','causal attribution from before/after alone']})),
+ tool('list_research_methods','List supported AI visibility outcomes and test limitations. Start here to choose a valid paired design.',{type:'object',properties:{},additionalProperties:false},()=>({templates:TEMPLATES,limit:LIMIT,...(typeof ajaTools==='function'?{observational:{mode:'AJA journey analysis',limit:AJA_MAX,tools:ajaTools().map(t=>t.name)}}:{}),unsupported:['unpaired groups','clustered or repeated independent rows','continuous outcomes without integer scale','causal attribution from before/after alone']})),
  tool('plan_visibility_study','Create a draft paired study protocol from a user hypothesis. No search calls or generated observations.',questionSchema,planQuestion,true),
  tool('analyze_visibility_evidence','Analyze only evidence explicitly supplied in this call. Return exact paired statistics, limitations and abstention status. Does not read the open page study or run Lean.',evidenceSchema,input=>explainStudy(guidedStudy(input))),
  tool('generate_lean_verification','Generate Lean 4 source for explicitly supplied paired evidence, including exact counts and fraction. Does not execute Lean or upload data. Use a local kernel for restricted data.',evidenceSchema,input=>{const s=guidedStudy(input);return {analysis:explainStudy(s),lean:proof(s,measure(s)),kernelExecuted:false}}),
  tool('export_research_graph','Build provisional JSON-LD from explicitly supplied evidence. No publishing or network access.',evidenceSchema,input=>{const s=guidedStudy(input);return graph(s,measure(s))},true)
  ];
  if(typeof stage==='function')tools.push({name:'prepare_visibility_study',description:'Prepare the user-authorized evidence for display in the playground. Shows a preview and requires the human to load it; does not replace existing study, execute Lean or publish.',inputSchema:evidenceSchema,annotations:{readOnlyHint:false,untrustedContentHint:true},execute:wrap(input=>{const s=guidedStudy(input);stage(s);return {status:'awaiting_user_review',pairs:s.rows.length,synthetic:s.synthetic,empiricalClaimAuthorized:false}})});
+ if(typeof ajaTools==='function')tools.push(...ajaTools());
  return tools;
 }
 async function registerResearchTools(context,stage){
