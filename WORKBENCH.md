@@ -23,3 +23,7 @@ Source receipts and observation dates are user supplied. SHA-256 covers the norm
 ## Next adapters
 
 Propose a method with explicit statistical model, reference tests, corresponding Lean implementation and counterexamples before adding it. Priorities: independent proportions, longitudinal clustered evidence, topical coverage associations, entity grounding evaluation and uncertainty intervals. No claims of universal verification.
+
+## Live Lean session
+
+Use Run in Lean to open the generated proof in an embedded external Lean4Web editor, including `#eval` results. Challenge the proof appends a deliberately false theorem. The editor's own Infoview shows results; the workbench does not receive a compiler verdict from the cross-origin frame. If embedding is blocked, the new-tab link loads identical source. The remote service is never invoked automatically; real input requires explicit consent. Confidential evidence must be verified locally. Changes to the study invalidate the displayed session until rerun.
