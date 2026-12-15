@@ -10,7 +10,8 @@ function planQuestion(input){
  method:t.method,direction:t.direction,alpha:5,minNet:0,
  instructions:'Define the endpoint and comparison before collecting evidence. Use one independent matched unit per row; group repeated prompts. No unpaired or clustered inference. Default alpha 0.05 is illustrative, not preregistered.',
  csvHeader:'id,control,treatment,source,observedAt',
- evidenceRequired:'Supply actual matched observations. Do not invent missing outcomes or turn unknown values into zero.'};
+ evidenceRequired:'Supply actual matched observations. Do not invent missing outcomes or turn unknown values into zero.',
+ ...(template==='journey'?{journeyGuide:{stages:['Discovery','Destination exploration','Knowledge retrieval','Planning','Live conditions','Capability invocation','Evaluation','Booking / goal completion'],observability:['HTTP/Cloudflare logs','Application telemetry and trace IDs','Semantic entities, resources and capabilities'],eventFields:['timestamp','operator','identityConfidence','journeyId','journeyIdConfidence','activity','protocol','resource','entity','stage','status','outcome','duration'],endpoint:'Define a goal in advance; score 1 only when a permitted goal has a verified completion receipt, 0 only for an observed failure, and blank for unobservable or ambiguous outcomes. A crawler request, a 200 response or a booking availability lookup is not a booking. Do not infer identity or link independent sessions without evidence.',comparison:'Compare matched independent goal scenarios with a fixed observation window. Aggregate requests into journeys before testing; use a verified correlation ID when possible, disclose inferred links and exclude ambiguous cases from confirmatory analysis. Raw journey reconstruction is descriptive and is not implemented by this paired test.'}}:{})};
 }
 function guidedStudy(input){
  const p=planQuestion(input);

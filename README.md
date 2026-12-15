@@ -40,3 +40,7 @@ This is a static website. Repository administrators can enable GitHub Pages from
 Only public-safe teaching assets belong here. Restricted evidence, customer data and credentials are excluded. Public licensing is pending maintainer approval; do not assume an open-source license has already been granted.
 
 References: [AgentGEO](https://arxiv.org/abs/2603.09296), [Lean](https://lean-lang.org/), [SEOntology](https://seontology.github.io/seontology/), [PROV-O](https://www.w3.org/TR/prov-o/), [SHACL](https://www.w3.org/TR/shacl/).
+
+## Agent-assisted research
+
+Copy the prompt from the workbench into ChatGPT or Claude. Native WebMCP discovery is browser-dependent; manual import is always available. New research template: [Agentic experience journey analysis](experiments/003-agentic-journey.md), a paired goal-completion test, not automatic session reconstruction.

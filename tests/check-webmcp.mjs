@@ -28,3 +28,13 @@ assert.equal(staged.registration.registered.length,6);
 assert.equal(staged.response.status,'awaiting_user_review');
 assert.equal(staged.pending.rows.length,1);
 assert.equal(staged.pending.flags.protocol,false);
+
+const journeyPlan=run('planQuestion({hypothesis:"Test verified journey goal completion",template:"journey"})');
+assert.equal(journeyPlan.method,'binary');
+assert.equal(journeyPlan.journeyGuide.stages.length,8);
+assert.ok(journeyPlan.journeyGuide.endpoint.includes('availability'));
+const journey=run('explainStudy(guidedStudy({hypothesis:"Journey completion",template:"journey",evidence:"0,1\\n1,1\\n,0"}))');
+assert.equal(journey.gains,1);assert.equal(journey.missingPairs,1);assert.equal(journey.empiricalClaimAuthorized,false);
+for(const id of ['copyResearchPrompt','researchPrompt','journeyGuide'])assert.ok(html.includes('id="'+id+'"'));
+assert.ok(html.includes('assets/chatgpt.svg'));assert.ok(html.includes('assets/claude.svg'));
+assert.equal(run('Object.keys(TEMPLATES).length'),8);
