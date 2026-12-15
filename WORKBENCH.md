@@ -27,3 +27,7 @@ Propose a method with explicit statistical model, reference tests, corresponding
 ## Live Lean session
 
 Use Run in Lean to open the generated proof in an embedded external Lean4Web editor, including `#eval` results. Challenge the proof appends a deliberately false theorem. The editor's own Infoview shows results; the workbench does not receive a compiler verdict from the cross-origin frame. If embedding is blocked, the new-tab link loads identical source. The remote service is never invoked automatically; real input requires explicit consent. Confidential evidence must be verified locally. Changes to the study invalidate the displayed session until rerun.
+
+## v0.4 — guided entry and WebMCP
+
+The simple starter uses the same deterministic core as the advanced workbench. Planning does not generate evidence; the sample is explicitly synthetic. Use paired numeric lines or import CSV/JSON. The five read-only browser tools register through document.modelContext.registerTool with feature detection. No tool reads the current local study, sends network requests, executes Lean, or publishes data. Input is explicitly supplied by the invoking agent; outputs include unverified/exploratory status. Mock registration and execution are checked in CI, including generated Lean compilation. Native browser discovery depends on the experimental WebMCP implementation; no claim of support in every assistant. Reference: https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/agentic-javascript-tools and https://webmachinelearning.github.io/webmcp/.
